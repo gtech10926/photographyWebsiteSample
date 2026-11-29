@@ -43,7 +43,7 @@ export const site = {
     youtubeLabel: 'Nazir Photographer Films (demo channel)',
     // Live stream link. For a real channel use: https://www.youtube.com/@<handle>/live
     // (it opens the current live stream, or the channel when nothing is live).
-    youtubeLive: 'https://www.youtube.com/live',
+    youtubeLive: 'https://www.youtube.com/',
   },
   agency: {
     name: 'G-TECH',
