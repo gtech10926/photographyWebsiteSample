@@ -69,9 +69,18 @@ export function Films() {
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionHeading id="films-title" dark eyebrow="Photography Films" title={<>Stories in <em className="text-gold-light">Motion</em></>} intro="Cinematic wedding highlights, pre-wedding films and behind-the-scenes moments — the sound, movement and laughter that photographs can only hint at." />
           <Reveal>
-            <LinkButton href={site.social.youtube} variant="outline-light">
-              <YoutubeIcon className="h-4 w-4" /> Watch More on YouTube
-            </LinkButton>
+            <div className="flex flex-wrap gap-3">
+              <LinkButton href={site.social.youtubeLive} variant="outline-light" className="hover:!border-red-600 hover:!bg-red-600 hover:!text-white" aria-label="Watch live on YouTube (opens in a new tab)">
+                <span className="relative flex h-2 w-2" aria-hidden>
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500" />
+                </span>
+                Watch Live
+              </LinkButton>
+              <LinkButton href={site.social.youtube} variant="outline-light">
+                <YoutubeIcon className="h-4 w-4" /> Watch More on YouTube
+              </LinkButton>
+            </div>
           </Reveal>
         </div>
 

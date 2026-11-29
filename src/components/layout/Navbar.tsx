@@ -7,6 +7,28 @@ import { Logo } from './Logo';
 
 const sectionIds = navLinks.map((l) => l.href.slice(1));
 
+/** "Live" pill that opens the YouTube live stream in a new tab. */
+function LiveButton({ light, className = '', onClick }: { light: boolean; className?: string; onClick?: () => void }) {
+  return (
+    <a
+      href={site.social.youtubeLive}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={onClick}
+      aria-label="Watch live on YouTube (opens in a new tab)"
+      className={`group inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] transition-colors ${
+        light ? 'border-ivory/40 text-ivory hover:border-red-500 hover:bg-red-600' : 'border-ink/20 text-ink hover:border-red-600 hover:bg-red-600 hover:text-white'
+      } ${className}`}
+    >
+      <span className="relative flex h-2 w-2" aria-hidden>
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-500 opacity-75 group-hover:bg-white" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-red-500 group-hover:bg-white" />
+      </span>
+      Live
+    </a>
+  );
+}
+
 export function Navbar() {
   const scrolled = useScrolled(60);
   const active = useActiveSection(sectionIds);
@@ -59,6 +81,7 @@ export function Navbar() {
               <YoutubeIcon className="h-5 w-5" />
             </a>
           </div>
+          <LiveButton light={light} className="relative z-[60]" />
           <LinkButton href="#availability" variant={light ? 'outline-light' : 'primary'} size="sm" className="relative z-[60] hidden sm:inline-flex">
             Book a Shoot
           </LinkButton>
@@ -109,7 +132,8 @@ export function Navbar() {
           <LinkButton href="#availability" variant="gold" onClick={() => setOpen(false)}>
             Book a Shoot
           </LinkButton>
-          <div className="flex items-center gap-6 text-ivory/70">
+          <div className="flex flex-wrap items-center gap-6 text-ivory/70">
+            <LiveButton light onClick={() => setOpen(false)} />
             <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] hover:text-gold">
               <InstagramIcon className="h-4 w-4" /> Instagram
             </a>
