@@ -6,11 +6,36 @@ import { SectionHeading } from '@/components/ui/SectionHeading';
 import { Img } from '@/components/ui/Img';
 import { Button } from '@/components/ui/Button';
 import { Lightbox } from '@/components/portfolio/Lightbox';
+import { usePlan } from '@/hooks/PlanContext';
 
 const aspect = { tall: 'aspect-[3/4]', wide: 'aspect-[4/3]', square: 'aspect-square' } as const;
 const PAGE = 12;
 
 export function Portfolio() {
+  return usePlan().has('advancedPortfolio') ? <AdvancedPortfolio /> : <SimplePortfolio />;
+}
+
+/** Starter package: a clean fixed grid — no filters, load-more or lightbox. */
+function SimplePortfolio() {
+  const items = portfolio.slice(0, 9);
+  return (
+    <section id="portfolio" className="section-y bg-ivory-deep" aria-labelledby="portfolio-title">
+      <div className="container-x">
+        <SectionHeading id="portfolio-title" eyebrow="Selected Portfolio" title={<>Moments, <em className="text-gold-dark">beautifully</em> kept.</>} intro="A selection of weddings, love stories, portraits and celebrations." />
+        <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6">
+          {items.map((item) => (
+            <figure key={item.id} className="aspect-square overflow-hidden bg-beige">
+              <Img src={item.image} width={700} sizes="(min-width:1024px) 33vw, 50vw" alt={`${item.title} — ${item.caption}`} className="h-full w-full object-cover" />
+            </figure>
+          ))}
+        </div>
+        <p className="mt-10 text-center text-xs text-ink-muted/80">Demo photography courtesy of Unsplash photographers — to be replaced with the client’s own work.</p>
+      </div>
+    </section>
+  );
+}
+
+function AdvancedPortfolio() {
   const [filter, setFilter] = useState<'all' | PortfolioCategory>('all');
   const [visible, setVisible] = useState(PAGE);
   const [lightbox, setLightbox] = useState<number | null>(null);

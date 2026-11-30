@@ -1,9 +1,18 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Home from '@/pages/Home';
+import { PlanProvider, usePlan } from '@/hooks/PlanContext';
+import { PlanLocked } from '@/components/plan/PlanLocked';
 
 // The demo admin is split into its own chunk — visitors never download it.
 const DemoAdmin = lazy(() => import('@/pages/admin/DemoAdmin'));
+const PackagesPage = lazy(() => import('@/pages/PackagesPage'));
+
+/** The admin is a Business Pro feature; other packages see an upgrade screen. */
+function AdminRoute() {
+  const { has } = usePlan();
+  return has('admin') ? <DemoAdmin /> : <PlanLocked feature="Admin dashboard, bookings & enquiries" requires="business" />;
+}
 
 /** Removes any #section from the address bar without reloading or adding history. */
 const clearHash = () => {
@@ -69,15 +78,16 @@ function ScrollManager() {
 
 export default function App() {
   return (
-    <>
+    <PlanProvider>
       <ScrollManager />
       <Suspense fallback={<div className="grid min-h-screen place-items-center bg-ivory font-serif text-2xl italic text-ink-muted">Loading…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/demo-admin" element={<DemoAdmin />} />
+          <Route path="/demo-admin" element={<AdminRoute />} />
+          <Route path="/packages" element={<PackagesPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>
-    </>
+    </PlanProvider>
   );
 }

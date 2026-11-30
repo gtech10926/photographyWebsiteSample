@@ -7,10 +7,15 @@ import { Img } from '@/components/ui/Img';
 import { Reveal } from '@/components/ui/Reveal';
 import { Button, LinkButton } from '@/components/ui/Button';
 import { DemoNote } from '@/components/ui/DemoNote';
+import { whatsappLink } from '@/config/site';
+import { usePlan } from '@/hooks/PlanContext';
 
 export function Services() {
   const [active, setActive] = useState(0);
   const { bookService } = useBooking();
+  const { has } = usePlan();
+  const pricing = has('servicePricing');
+  const canBook = has('booking') !== 'none';
 
   return (
     <section id="services" className="section-y relative overflow-hidden bg-ink text-ivory" aria-labelledby="services-title">
@@ -52,12 +57,15 @@ export function Services() {
                         <p className="mt-3 max-w-md text-sm leading-relaxed text-ivory/60">{s.summary}</p>
                       </div>
                     </div>
+                    {pricing && (
                     <div className="pl-9 sm:pl-0 sm:text-right">
                       <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-ivory/50">Starting from</p>
                       <p className="mt-1 font-serif text-3xl text-gold-light">{formatINR(s.priceFrom)}</p>
                       <p className="text-[10px] uppercase tracking-[0.2em] text-ivory/40">onwards</p>
                     </div>
+                    )}
                   </div>
+                  {pricing && (
                   <ul className="mt-6 grid grid-cols-1 gap-x-6 gap-y-2.5 pl-9 text-sm text-ivory/80 sm:grid-cols-2">
                     {s.features.map((f) => (
                       <li key={f} className="flex items-center gap-3">
@@ -65,10 +73,17 @@ export function Services() {
                       </li>
                     ))}
                   </ul>
+                  )}
                   <div className="mt-8 pl-9">
-                    <Button variant="outline-light" size="sm" onClick={() => bookService(s.eventType)} aria-label={`Check availability for ${s.title}`}>
-                      Check Availability <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Button>
+                    {canBook ? (
+                      <Button variant="outline-light" size="sm" onClick={() => bookService(s.eventType)} aria-label={`Check availability for ${s.title}`}>
+                        Check Availability <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Button>
+                    ) : (
+                      <LinkButton href={whatsappLink(`Hello Nazir Photographer! I'd like to enquire about ${s.title}.`)} variant="outline-light" size="sm" aria-label={`Enquire about ${s.title} on WhatsApp`}>
+                        Enquire on WhatsApp <ArrowUpRight className="h-3.5 w-3.5" />
+                      </LinkButton>
+                    )}
                   </div>
                 </article>
               </Reveal>
@@ -85,7 +100,7 @@ export function Services() {
             Request a Custom Quote
           </LinkButton>
         </Reveal>
-        <DemoNote dark className="mt-6">All prices shown are fictional demonstration prices.</DemoNote>
+        <DemoNote dark className="mt-6">{pricing ? 'All prices shown are fictional demonstration prices.' : 'Service descriptions are demo content. Pricing & packages are part of the Professional package.'}</DemoNote>
       </div>
     </section>
   );

@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { hero } from '@/data/content';
 import { site } from '@/config/site';
+import { usePlan } from '@/hooks/PlanContext';
 import { img } from '@/lib/images';
 import { LinkButton } from '@/components/ui/Button';
 import { InstagramIcon, YoutubeIcon } from '@/components/ui/SocialIcons';
 
 export function Hero() {
   const [index, setIndex] = useState(0);
+  const canBook = usePlan().has('booking') !== 'none';
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -51,8 +53,8 @@ export function Hero() {
               <LinkButton href="#portfolio" variant="gold" size="lg">
                 Explore Our Work <ArrowRight className="h-4 w-4" />
               </LinkButton>
-              <LinkButton href="#availability" variant="outline-light" size="lg">
-                Book Your Date
+              <LinkButton href={canBook ? '#availability' : '#contact'} variant="outline-light" size="lg">
+                {canBook ? 'Book Your Date' : 'Enquire Now'}
               </LinkButton>
             </div>
           </div>

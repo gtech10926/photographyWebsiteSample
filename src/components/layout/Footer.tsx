@@ -1,11 +1,14 @@
 import { Link } from 'react-router-dom';
 import { ArrowUp } from 'lucide-react';
-import { navLinks, site } from '@/config/site';
+import { navLinksFor, site } from '@/config/site';
+import { usePlan } from '@/hooks/PlanContext';
 import { services } from '@/data/services';
 import { InstagramIcon, YoutubeIcon } from '@/components/ui/SocialIcons';
 import { Logo } from './Logo';
 
 export function Footer() {
+  const { plan } = usePlan();
+  const navLinks = navLinksFor(plan.flags);
   return (
     <footer className="bg-ink text-ivory" aria-label="Site footer">
       <div className="container-x border-b border-ivory/10 py-16 sm:py-20">
@@ -57,7 +60,8 @@ export function Footer() {
         <p>© {site.copyrightYear} {site.brand.name}. All Rights Reserved.</p>
         <p className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <span>{site.agency.credit} · Demo content only</span>
-          <Link to="/demo-admin" className="underline-offset-4 hover:text-ivory hover:underline">Demo Admin</Link>
+          {plan.flags.admin && <Link to="/demo-admin" className="underline-offset-4 hover:text-ivory hover:underline">Demo Admin</Link>}
+          <Link to="/packages" className="underline-offset-4 hover:text-ivory hover:underline">G-TECH Packages</Link>
           <a href="#home" className="inline-flex items-center gap-1.5 hover:text-ivory" aria-label="Back to top">
             Top <ArrowUp className="h-3.5 w-3.5" />
           </a>

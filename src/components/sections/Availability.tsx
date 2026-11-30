@@ -12,6 +12,7 @@ import { Reveal } from '@/components/ui/Reveal';
 import { DemoNote } from '@/components/ui/DemoNote';
 import { BookingForm } from './BookingForm';
 import type { EventType } from '@/types';
+import { usePlan } from '@/hooks/PlanContext';
 
 export function Availability() {
   const { service, setService, selectedDate, setSelectedDate } = useBooking();
@@ -25,6 +26,7 @@ export function Availability() {
   });
 
   const pkg = services.find((s) => s.eventType === service);
+  const live = usePlan().has('booking') === 'full';
 
   const selectDate = (iso: string | null) => {
     setSelectedDate(iso);
@@ -33,6 +35,22 @@ export function Availability() {
       setView({ year: d.getFullYear(), month: d.getMonth() });
     }
   };
+
+  // Professional package: booking enquiry form only (no live calendar).
+  if (!live)
+    return (
+      <section id="availability" className="section-y relative bg-ivory" aria-labelledby="availability-title">
+        <div className="container-x">
+          <SectionHeading id="availability-title" eyebrow="Booking Enquiry" title={<>Tell us about your <em className="text-gold-dark">celebration</em>.</>} intro="Share your date, venue and the kind of coverage you’re dreaming of — we’ll reply with availability and a tailored quote." />
+          <Reveal delay={120} className="mx-auto mt-14 max-w-4xl lg:mt-20">
+            <div className="border border-ink/10 bg-white p-5 sm:p-10 lg:p-12">
+              <BookingForm selectedDate={selectedDate} onDateChange={setSelectedDate} eventType={service} onEventTypeChange={setService} />
+            </div>
+          </Reveal>
+          <DemoNote className="mt-8">Front-end demonstration: submitting an enquiry stores it in your browser only and does not contact a real booking service.</DemoNote>
+        </div>
+      </section>
+    );
 
   return (
     <section id="availability" className="section-y relative bg-ivory" aria-labelledby="availability-title">

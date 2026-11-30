@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
-import { navLinks, site } from '@/config/site';
+import { useEffect, useMemo, useState } from 'react';
+import { navLinksFor, site } from '@/config/site';
+import { usePlan } from '@/hooks/PlanContext';
+import { PlanBar } from '@/components/plan/PlanSwitcher';
 import { useActiveSection, useLockBody, useScrolled } from '@/hooks/useScrolled';
 import { LinkButton } from '@/components/ui/Button';
 import { InstagramIcon, YoutubeIcon } from '@/components/ui/SocialIcons';
 import { Logo } from './Logo';
-
-const sectionIds = navLinks.map((l) => l.href.slice(1));
 
 /** "Live" pill that opens the YouTube live stream in a new tab. */
 function LiveButton({ light, className = '', onClick }: { light: boolean; className?: string; onClick?: () => void }) {
@@ -31,7 +31,13 @@ function LiveButton({ light, className = '', onClick }: { light: boolean; classN
 
 export function Navbar() {
   const scrolled = useScrolled(60);
+  const { plan } = usePlan();
+  const navLinks = useMemo(() => navLinksFor(plan.flags), [plan]);
+  const sectionIds = useMemo(() => navLinks.map((l) => l.href.slice(1)), [navLinks]);
   const active = useActiveSection(sectionIds);
+  const canBook = plan.flags.booking !== 'none';
+  const bookHref = canBook ? '#availability' : '#contact';
+  const bookLabel = canBook ? 'Book a Shoot' : 'Enquire Now';
   const [open, setOpen] = useState(false);
   useLockBody(open);
 
@@ -45,11 +51,13 @@ export function Navbar() {
   const light = !scrolled || open;
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        solid ? 'bg-ivory/90 py-3 shadow-[0_1px_0_rgba(15,14,12,0.08)] backdrop-blur-md' : 'bg-transparent py-5 lg:py-7'
-      }`}
-    >
+    <header className="fixed inset-x-0 top-0 z-50">
+      <PlanBar />
+      <div
+        className={`transition-all duration-500 ${
+          solid ? 'bg-ivory/90 py-3 shadow-[0_1px_0_rgba(15,14,12,0.08)] backdrop-blur-md' : 'bg-transparent py-5 lg:py-7'
+        }`}
+      >
       <nav className="container-x flex items-center justify-between" aria-label="Main navigation">
         <Logo light={light} className="relative z-[60]" />
 
@@ -81,9 +89,9 @@ export function Navbar() {
               <YoutubeIcon className="h-5 w-5" />
             </a>
           </div>
-          <LiveButton light={light} className="relative z-[60]" />
-          <LinkButton href="#availability" variant={light ? 'outline-light' : 'primary'} size="sm" className="relative z-[60] hidden sm:inline-flex">
-            Book a Shoot
+          {plan.flags.films && <LiveButton light={light} className="relative z-[60]" />}
+          <LinkButton href={bookHref} variant={light ? 'outline-light' : 'primary'} size="sm" className="relative z-[60] hidden sm:inline-flex">
+            {bookLabel}
           </LinkButton>
           <button
             type="button"
@@ -98,6 +106,7 @@ export function Navbar() {
           </button>
         </div>
       </nav>
+      </div>
 
       {/* Mobile menu */}
       <div
@@ -129,11 +138,11 @@ export function Navbar() {
           </ul>
         </div>
         <div className={`container-x flex flex-wrap items-center justify-between gap-6 border-t border-ivory/10 py-8 transition-opacity duration-700 ${open ? 'opacity-100 delay-500' : 'opacity-0'}`}>
-          <LinkButton href="#availability" variant="gold" onClick={() => setOpen(false)}>
-            Book a Shoot
+          <LinkButton href={bookHref} variant="gold" onClick={() => setOpen(false)}>
+            {bookLabel}
           </LinkButton>
           <div className="flex flex-wrap items-center gap-6 text-ivory/70">
-            <LiveButton light onClick={() => setOpen(false)} />
+            {plan.flags.films && <LiveButton light onClick={() => setOpen(false)} />}
             <a href={site.social.instagram} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-xs uppercase tracking-[0.2em] hover:text-gold">
               <InstagramIcon className="h-4 w-4" /> Instagram
             </a>

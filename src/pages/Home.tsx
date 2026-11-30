@@ -11,8 +11,10 @@ import { Films } from '@/components/sections/Films';
 import { Instagram } from '@/components/sections/Instagram';
 import { Testimonials } from '@/components/sections/Testimonials';
 import { Contact } from '@/components/sections/Contact';
+import { usePlan } from '@/hooks/PlanContext';
 
 export default function Home() {
+  const { has } = usePlan();
   return (
     <BookingProvider>
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:bg-ivory focus:px-4 focus:py-2">
@@ -24,9 +26,9 @@ export default function Home() {
         <About />
         <Portfolio />
         <Services />
-        <Availability />
-        <Films />
-        <Testimonials />
+        {has('booking') !== 'none' && <Availability />}
+        {has('films') && <Films />}
+        {has('testimonials') && <Testimonials />}
         <Instagram />
         <Contact />
       </main>

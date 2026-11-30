@@ -64,5 +64,9 @@ export const navLinks = [
   { label: 'Contact', href: '#contact' },
 ] as const;
 
+/** Nav links for a package: Starter has no Availability or Films section. */
+export const navLinksFor = (f: { booking: string; films: boolean }) =>
+  navLinks.filter((l) => (l.href !== '#availability' || f.booking !== 'none') && (l.href !== '#films' || f.films));
+
 export const whatsappLink = (text: string = site.contact.whatsappMessage) =>
   `https://wa.me/${site.contact.whatsappNumber}?text=${encodeURIComponent(text)}`;

@@ -10,6 +10,7 @@ import { isEmail, isPhone } from '@/lib/validation';
 import { SelectField, TextAreaField, TextField } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import { DemoNote } from '@/components/ui/DemoNote';
+import { usePlan } from '@/hooks/PlanContext';
 
 interface Props {
   /** booking = full enquiry with date/location/budget; contact = short general form */
@@ -36,6 +37,10 @@ const empty: Values = { fullName: '', phone: '', email: '', eventType: '', prefe
 
 export function BookingForm({ variant = 'booking', selectedDate, onDateChange, eventType, onEventTypeChange, dark }: Props) {
   const isBooking = variant === 'booking';
+  const { has } = usePlan();
+  /** Business Pro checks the live calendar; Professional just takes a preferred date. */
+  const live = has('booking') === 'full';
+  const hasAdmin = has('admin');
   const bookings = useBookings();
   const byDate = useMemo(() => indexByDate(bookings), [bookings]);
   const [values, setValues] = useState<Values>({ ...empty, eventType: eventType ?? '' });
@@ -66,12 +71,13 @@ export function BookingForm({ variant = 'booking', selectedDate, onDateChange, e
     else if (!isEmail(v.email)) e.email = 'Enter a valid email address, e.g. name@example.com.';
     if (!v.eventType) e.eventType = 'Please choose an event type.';
     if (isBooking) {
-      if (!v.preferredDate) e.preferredDate = 'Please choose a preferred date from the calendar.';
+      if (!v.preferredDate) e.preferredDate = live ? 'Please choose a preferred date from the calendar.' : 'Please choose a preferred date.';
       else {
         const s = dayState(v.preferredDate, byDate);
         if (s === 'past') e.preferredDate = 'Please choose a future date.';
-        else if (s === 'booked') e.preferredDate = 'Sorry — this date is already booked. Please choose another.';
-        else if (s === 'unavailable') e.preferredDate = 'This date is unavailable. Please choose another.';
+        // Enquiry-only packages don't check the live calendar.
+        else if (live && s === 'booked') e.preferredDate = 'Sorry — this date is already booked. Please choose another.';
+        else if (live && s === 'unavailable') e.preferredDate = 'This date is unavailable. Please choose another.';
       }
       if (!v.location.trim()) e.location = 'Please tell us where the event will take place.';
       if (!v.budget) e.budget = 'Please select an estimated budget.';
@@ -88,7 +94,7 @@ export function BookingForm({ variant = 'booking', selectedDate, onDateChange, e
       const iso = val as string;
       // Only mirror valid, available dates back onto the calendar.
       if (!iso) onDateChange?.(null);
-      else if (/^\d{4}-\d{2}-\d{2}$/.test(iso) && dayState(iso, byDate) === 'available') onDateChange?.(iso);
+      else if (/^\d{4}-\d{2}-\d{2}$/.test(iso) && (!live || dayState(iso, byDate) === 'available')) onDateChange?.(iso);
     }
     if (k === 'eventType' && val) onEventTypeChange?.(val as EventType);
   };
@@ -151,9 +157,9 @@ export function BookingForm({ variant = 'booking', selectedDate, onDateChange, e
           <Button variant={dark ? 'outline-light' : 'outline'} size="sm" onClick={reset}>
             <RotateCcw className="h-3.5 w-3.5" /> New Enquiry
           </Button>
-          <Link to="/demo-admin" className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] underline-offset-4 hover:underline ${dark ? 'text-gold-light' : 'text-gold-dark'}`}>
+          {hasAdmin && <Link to="/demo-admin" className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] underline-offset-4 hover:underline ${dark ? 'text-gold-light' : 'text-gold-dark'}`}>
             View in Demo Admin
-          </Link>
+          </Link>}
         </div>
       </div>
     );
@@ -163,7 +169,7 @@ export function BookingForm({ variant = 'booking', selectedDate, onDateChange, e
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-x-8 gap-y-7 sm:grid-cols-2" aria-label={isBooking ? 'Booking enquiry form' : 'Contact form'}>
-      {isBooking && (
+      {isBooking && live && (
         <div className={`flex items-center gap-4 border px-5 py-4 sm:col-span-2 ${values.preferredDate ? 'border-gold/60 bg-gold/10' : dark ? 'border-ivory/15' : 'border-ink/10'}`} aria-live="polite">
           <CalendarCheck className={`h-6 w-6 shrink-0 ${values.preferredDate ? 'text-gold' : 'opacity-40'}`} strokeWidth={1.4} />
           <div className="min-w-0">
@@ -183,7 +189,7 @@ export function BookingForm({ variant = 'booking', selectedDate, onDateChange, e
       </div>
       {isBooking && (
         <>
-          <div {...f('preferredDate')}><TextField dark={dark} label="Preferred Date" required type="date" min={minDate} value={values.preferredDate} onChange={(e) => set('preferredDate', e.target.value)} error={errors.preferredDate} hint="Select on the calendar or pick here." /></div>
+          <div {...f('preferredDate')}><TextField dark={dark} label="Preferred Date" required type="date" min={minDate} value={values.preferredDate} onChange={(e) => set('preferredDate', e.target.value)} error={errors.preferredDate} hint={live ? 'Select on the calendar or pick here.' : 'We’ll confirm availability when we reply.'} /></div>
           <div {...f('location')}><TextField dark={dark} label="Event Location" required autoComplete="address-level2" value={values.location} onChange={(e) => set('location', e.target.value)} error={errors.location} placeholder="City / venue" /></div>
           <div {...f('budget')} className="sm:col-span-2">
             <SelectField dark={dark} label="Estimated Budget" required value={values.budget} onChange={(e) => set('budget', e.target.value)} error={errors.budget}>
@@ -197,7 +203,7 @@ export function BookingForm({ variant = 'booking', selectedDate, onDateChange, e
         <TextAreaField dark={dark} label={isBooking ? 'Additional Message' : 'Your Message'} required={!isBooking} value={values.message} onChange={(e) => set('message', e.target.value)} error={errors.message} placeholder={isBooking ? 'Tell us about your celebration, guest count, ideas…' : 'How can we help?'} />
       </div>
       <div className="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-        <DemoNote dark={dark} className="max-w-sm">Demo form — submissions stay in your browser and are visible in the demo admin.</DemoNote>
+        <DemoNote dark={dark} className="max-w-sm">Demo form — submissions stay in your browser{hasAdmin ? ' and are visible in the demo admin' : ''}.</DemoNote>
         <Button type="submit" variant={dark ? 'gold' : 'primary'} size="lg" disabled={submitting} className="w-full sm:w-auto">
           {submitting ? 'Submitting…' : isBooking ? 'Submit Enquiry' : 'Send Message'}
         </Button>

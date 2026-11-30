@@ -16,7 +16,24 @@ npm run preview    # serve the production build
 
 Routes:
 - `/` — the website (Hero, About, Portfolio, Services, Availability & Booking, Films, Testimonials, Instagram, Contact)
-- `/demo-admin` — prototype admin (overview, booking calendar, add/edit/cancel bookings, enquiries)
+- `/demo-admin` — prototype admin (overview, booking calendar, add/edit/cancel bookings, enquiries) · Business Pro only
+- `/packages` — G-TECH packages & pricing page
+
+## Packages (sales demo)
+
+The demo switches between G-TECH's three packages, so a client sees exactly what each one gets:
+
+| Package | What the demo shows |
+|---|---|
+| A · Starter Website | Home, About, Portfolio (simple grid), Services (no prices), Instagram, Contact with enquiry form, WhatsApp & Maps |
+| B · Professional Website | + priced service packages, portfolio filters & lightbox, Films & YouTube Live, testimonials, **booking enquiry form** |
+| C · Business Pro | + **live availability calendar**, **demo admin** (bookings, enquiries, date management) |
+
+- **`/packages`** – package cards, comparison table, maintenance terms, "View live demo" buttons.
+- **Top demo bar** on the site: switch Starter / Professional / Business Pro.
+- **Shareable links:** `?plan=starter`, `?plan=professional` or `?plan=business` on any URL, e.g. `/?plan=starter`.
+- Features outside the chosen package are hidden; `/demo-admin` shows a "Not included in this package" screen.
+- Edit names, features, comparison rows, maintenance fees and the G-TECH WhatsApp/email in `src/config/plans.ts`.
 
 > Because it's a single-page app, configure your host to serve `index.html` for all routes
 > (e.g. Netlify `_redirects`: `/* /index.html 200`, Vercel rewrites), so `/demo-admin` loads directly.
