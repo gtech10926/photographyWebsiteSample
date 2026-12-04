@@ -1,4 +1,4 @@
-import type { BookingRecord, Enquiry, EventType } from '@/types';
+import type { BookingRecord, Enquiry, EventType, Payment } from '@/types';
 import { toISO } from '@/lib/date';
 
 /**
@@ -55,7 +55,44 @@ export function generateDemoBookings(months = 12, from = new Date()): BookingRec
       out.push({ id: `b-${iso}`, date: iso, status: 'blocked', service: 'Personal / Unavailable', notes: 'Editing day / travel (demo)' });
     }
   }
-  return out.sort((a, b) => a.date.localeCompare(b.date));
+  return withDemoPayments(out.sort((a, b) => a.date.localeCompare(b.date)), from);
+}
+
+const PRICES: Record<string, number> = { Wedding: 45000, 'Pre-Wedding': 18000, Engagement: 15000, Portrait: 5000, Birthday: 12000, 'Corporate Event': 25000, Other: 10000 };
+
+/** Adds fictional phone numbers and payments: past shoots paid in full, many upcoming ones with a 30% advance. */
+function withDemoPayments(list: BookingRecord[], from: Date): BookingRecord[] {
+  const today = toISO(from);
+  const soon = new Date(from);
+  soon.setDate(soon.getDate() + 120);
+  const soonISO = toISO(soon);
+  let n = 0;
+  const pay = (date: string, amount: number, method: Payment['method'], ref?: string): Payment => {
+    n++;
+    return { id: `p-demo-${n}`, receiptNo: `NP-${date.slice(0, 4)}-${String(n).padStart(4, '0')}`, date, amount, method, reference: ref, createdAt: `${date}T12:00:00.000Z` };
+  };
+  const daysBefore = (iso: string, d: number) => {
+    const x = new Date(iso + 'T00:00');
+    x.setDate(x.getDate() - d);
+    const v = toISO(x);
+    return v > today ? today : v;
+  };
+  return list.map((b) => {
+    if (b.status !== 'booked') return b;
+    const r = hash(b.date + 'pay');
+    const phone = `+91 90000 ${String(10000 + Math.floor(hash(b.date + 'ph') * 89999)).slice(0, 5)}`;
+    const total = PRICES[b.service] ?? 10000;
+    const advance = Math.round((total * 0.3) / 1000) * 1000;
+    const utr = () => String(400000000000 + Math.floor(hash(b.date + 'utr' + n) * 99999999999));
+    const payments: Payment[] = [];
+    if (b.date < today) {
+      payments.push(pay(daysBefore(b.date, 30), advance, 'UPI / PhonePe', utr()));
+      if (r < 0.75) payments.push(pay(daysBefore(b.date, 0), total - advance, r < 0.5 ? 'UPI / PhonePe' : 'Cash', r < 0.5 ? utr() : undefined));
+    } else if (b.date <= soonISO && r < 0.7) {
+      payments.push(pay(daysBefore(b.date, 25 + Math.floor(r * 20)), advance, r < 0.55 ? 'UPI / PhonePe' : 'Bank transfer', utr()));
+    }
+    return { ...b, phone, amount: total, payments };
+  });
 }
 
 /** A few fictional enquiries so the demo admin isn't empty on first visit. */

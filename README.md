@@ -30,8 +30,13 @@ The demo switches between G-TECH's three packages, so a client sees exactly what
 | C · Business Pro | + **live availability calendar**, **demo admin** (bookings, enquiries, date management) |
 
 - **`/packages`** – package cards, comparison table, maintenance terms, "View live demo" buttons.
-- **Top demo bar** on the site: switch Starter / Professional / Business Pro.
+- **Floating package dock** at the bottom of the site (a bottom sheet on mobile): switch Starter / Professional / Business Pro with a curtain transition.
+- **Each package has its own look** (accent colours are CSS variables in `src/index.css`, keyed by `data-plan`):
+  - *Starter*: the classic gold editorial design.
+  - *Professional*: rose palette, hero with moving photo columns (`sections/pro/HeroProfessional.tsx`), a scrolling photo ribbon (`sections/pro/PhotoRibbon.tsx`) and wipe-in portfolio photos.
+  - *Business Pro*: noir luxury palette, glass navbar, 3D coverflow hero with live open-date count (`sections/biz/HeroBusiness.tsx`), a dark portfolio with cursor spotlight, and a scroll-driven horizontal gallery (`sections/biz/SignatureStories.tsx`).
 - **Shareable links:** `?plan=starter`, `?plan=professional` or `?plan=business` on any URL, e.g. `/?plan=starter`.
+- **Business Pro admin** (`/demo-admin`): sidebar dashboard with KPIs, charts and a Reports tab, plus **Payments**: package price per booking, WhatsApp payment requests (PhonePe number, UPI ID, tap-to-pay link), manually recorded payments with UTR, and pay slips (image to share on WhatsApp, or print / save as PDF at `/demo-admin/receipt/...`). Set the real PhonePe number / UPI ID in `site.payments` (`src/config/site.ts`).
 - Features outside the chosen package are hidden; `/demo-admin` shows a "Not included in this package" screen.
 - Edit names, features, comparison rows, maintenance fees and the G-TECH WhatsApp/email in `src/config/plans.ts`.
 

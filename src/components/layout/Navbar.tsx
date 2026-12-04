@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { navLinksFor, site } from '@/config/site';
 import { usePlan } from '@/hooks/PlanContext';
-import { PlanBar } from '@/components/plan/PlanSwitcher';
 import { useActiveSection, useLockBody, useScrolled } from '@/hooks/useScrolled';
 import { LinkButton } from '@/components/ui/Button';
 import { InstagramIcon, YoutubeIcon } from '@/components/ui/SocialIcons';
@@ -47,18 +46,27 @@ export function Navbar() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Business Pro keeps a dark floating glass bar; the other packages turn ivory on scroll.
+  const noir = plan.id === 'business';
   const solid = scrolled && !open;
-  const light = !scrolled || open;
+  const light = !scrolled || open || noir;
+  const bar = !solid
+    ? 'bg-transparent py-5 lg:py-7'
+    : noir
+      ? 'py-3'
+      : 'bg-ivory/90 py-3 shadow-[0_1px_0_rgba(15,14,12,0.08)] backdrop-blur-md';
 
   return (
     <header className="fixed inset-x-0 top-0 z-50">
-      <PlanBar />
-      <div
-        className={`transition-all duration-500 ${
-          solid ? 'bg-ivory/90 py-3 shadow-[0_1px_0_rgba(15,14,12,0.08)] backdrop-blur-md' : 'bg-transparent py-5 lg:py-7'
+      <div className={`transition-all duration-500 ${bar}`}>
+      <nav
+        className={`container-x flex items-center justify-between transition-all duration-500 ${
+          noir && solid
+            ? 'mx-3 w-auto rounded-full border border-white/10 bg-[#0f0e0c]/75 py-2.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.7)] backdrop-blur-xl sm:mx-6 sm:!px-6 lg:mx-auto lg:max-w-[1200px] lg:!px-8'
+            : ''
         }`}
+        aria-label="Main navigation"
       >
-      <nav className="container-x flex items-center justify-between" aria-label="Main navigation">
         <Logo light={light} className="relative z-[60]" />
 
         <ul className="hidden items-center gap-8 xl:flex">
@@ -90,7 +98,12 @@ export function Navbar() {
             </a>
           </div>
           {plan.flags.films && <LiveButton light={light} className="relative z-[60]" />}
-          <LinkButton href={bookHref} variant={light ? 'outline-light' : 'primary'} size="sm" className="relative z-[60] hidden sm:inline-flex">
+          <LinkButton
+            href={bookHref}
+            variant={noir && solid ? 'gold' : light ? 'outline-light' : 'primary'}
+            size="sm"
+            className={`relative z-[60] hidden sm:inline-flex ${noir ? 'rounded-full' : ''}`}
+          >
             {bookLabel}
           </LinkButton>
           <button

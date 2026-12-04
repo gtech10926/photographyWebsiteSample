@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { BookingRecord, DayState, Enquiry } from '@/types';
+import type { BookingRecord, DayState, Enquiry, Payment } from '@/types';
 import { generateDemoBookings, seedEnquiries } from '@/data/bookings';
 import { todayISO } from '@/lib/date';
 
@@ -8,7 +8,7 @@ import { todayISO } from '@/lib/date';
  * ⚠️ FRONT-END DEMO ONLY — nothing is sent to a server, nothing is genuinely reserved.
  * Swap these functions for API calls when connecting a real backend.
  */
-const KEY = 'nazir-demo-store-v1';
+const KEY = 'nazir-demo-store-v2'; // v2 adds client phone, package amount and payments
 
 interface State {
   bookings: BookingRecord[];
@@ -80,9 +80,29 @@ export const store = {
   /** Adds or replaces the record for a date (one shoot per day). */
   upsertBooking(b: Omit<BookingRecord, 'id'> & { id?: string }) {
     const others = state.bookings.filter((x) => x.id !== b.id && x.date !== b.date);
-    const record: BookingRecord = { ...b, id: b.id ?? uid('b') };
+    // Keep fields the editor doesn't touch (payments, phone, amount…) when editing an existing record.
+    const prev = b.id ? state.bookings.find((x) => x.id === b.id) : undefined;
+    const record: BookingRecord = { ...prev, ...b, id: b.id ?? uid('b') };
     commit({ ...state, bookings: [...others, record].sort((a, z) => a.date.localeCompare(z.date)) });
     return record;
+  },
+  updateBooking(id: string, patch: Partial<BookingRecord>) {
+    commit({ ...state, bookings: state.bookings.map((b) => (b.id === id ? { ...b, ...patch } : b)) });
+  },
+  /** Records a received payment against a booking and gives it the next receipt number. */
+  addPayment(bookingId: string, p: Omit<Payment, 'id' | 'receiptNo' | 'createdAt'>) {
+    const count = state.bookings.reduce((n, b) => n + (b.payments?.length ?? 0), 0);
+    const payment: Payment = {
+      ...p,
+      id: uid('p'),
+      receiptNo: `NP-${p.date.slice(0, 4)}-${String(count + 1).padStart(4, '0')}`,
+      createdAt: new Date().toISOString(),
+    };
+    commit({ ...state, bookings: state.bookings.map((b) => (b.id === bookingId ? { ...b, payments: [...(b.payments ?? []), payment] } : b)) });
+    return payment;
+  },
+  deletePayment(bookingId: string, paymentId: string) {
+    commit({ ...state, bookings: state.bookings.map((b) => (b.id === bookingId ? { ...b, payments: (b.payments ?? []).filter((p) => p.id !== paymentId) } : b)) });
   },
   cancelBooking(id: string) {
     commit({ ...state, bookings: state.bookings.filter((b) => b.id !== id) });

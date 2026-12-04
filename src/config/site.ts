@@ -45,6 +45,18 @@ export const site = {
     // (it opens the current live stream, or the channel when nothing is live).
     youtubeLive: 'https://www.youtube.com/',
   },
+  /**
+   * PAYMENTS — where clients send money (shown in WhatsApp payment requests and on receipts).
+   * DEMO values: replace with the studio's real PhonePe number and UPI ID before launch.
+   */
+  payments: {
+    payeeName: 'Nazir Photographer',
+    phonePeNumber: '+91 98765 00000',
+    upiId: 'nazirphotographer@ybl',
+    /** Advance asked for to confirm a date, as % of the package price */
+    advancePercent: 30,
+    gstNote: 'Prices are inclusive of all taxes.',
+  },
   agency: {
     name: 'G-TECH',
     credit: 'Website concept by G-TECH',
