@@ -6,10 +6,12 @@ interface Props {
   className?: string;
   delay?: number;
   as?: ElementType;
+  /** up: fade up (default) · wipe: image curtain reveal · zoom: scale + focus pull */
+  variant?: 'up' | 'wipe' | 'zoom';
 }
 
 /** Fades content up once when it scrolls into view. Respects prefers-reduced-motion via CSS. */
-export function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }: Props) {
+export function Reveal({ children, className = '', delay = 0, as: Tag = 'div', variant = 'up' }: Props) {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
   useEffect(() => {
@@ -32,7 +34,7 @@ export function Reveal({ children, className = '', delay = 0, as: Tag = 'div' }:
     return () => io.disconnect();
   }, []);
   return (
-    <Tag ref={ref} className={`reveal ${shown ? 'is-visible' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
+    <Tag ref={ref} className={`reveal ${variant !== 'up' ? `reveal-${variant}` : ''} ${shown ? 'is-visible' : ''} ${className}`} style={{ transitionDelay: `${delay}ms` }}>
       {children}
     </Tag>
   );

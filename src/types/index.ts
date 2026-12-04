@@ -53,6 +53,29 @@ export interface BookingRecord {
   clientName?: string;
   location?: string;
   notes?: string;
+  /** Client contact, used for payment requests and receipts on WhatsApp */
+  phone?: string;
+  email?: string;
+  /** Agreed package price in INR. Falls back to the service's starting price. */
+  amount?: number;
+  payments?: Payment[];
+}
+
+export type PaymentMethod = 'UPI / PhonePe' | 'Cash' | 'Bank transfer' | 'Card' | 'Other';
+
+/** A payment the studio has received and recorded by hand (e.g. after checking PhonePe). */
+export interface Payment {
+  id: string;
+  /** Sequential receipt number, e.g. NP-2026-0007 */
+  receiptNo: string;
+  /** ISO date the money was received */
+  date: string;
+  amount: number;
+  method: PaymentMethod;
+  /** UPI / UTR / transaction reference */
+  reference?: string;
+  note?: string;
+  createdAt: string;
 }
 
 export type EnquiryStatus = 'new' | 'contacted' | 'converted' | 'closed';

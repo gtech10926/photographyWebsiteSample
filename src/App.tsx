@@ -7,11 +7,17 @@ import { PlanLocked } from '@/components/plan/PlanLocked';
 // The demo admin is split into its own chunk — visitors never download it.
 const DemoAdmin = lazy(() => import('@/pages/admin/DemoAdmin'));
 const PackagesPage = lazy(() => import('@/pages/PackagesPage'));
+const Receipt = lazy(() => import('@/pages/admin/Receipt'));
 
 /** The admin is a Business Pro feature; other packages see an upgrade screen. */
 function AdminRoute() {
   const { has } = usePlan();
   return has('admin') ? <DemoAdmin /> : <PlanLocked feature="Admin dashboard, bookings & enquiries" requires="business" />;
+}
+
+function ReceiptRoute() {
+  const { has } = usePlan();
+  return has('admin') ? <Receipt /> : <PlanLocked feature="Payments & receipts" requires="business" />;
 }
 
 /** Removes any #section from the address bar without reloading or adding history. */
@@ -84,6 +90,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/demo-admin" element={<AdminRoute />} />
+          <Route path="/demo-admin/receipt/:bookingId/:paymentId" element={<ReceiptRoute />} />
           <Route path="/packages" element={<PackagesPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
